@@ -1,0 +1,87 @@
+/* SignInPage.css */
+.signin-container {
+  position: relative;
+  top: 100px;
+  width: 350px;
+  background: white;
+  color: #1e1e1e;
+  margin: auto;
+  padding: 25px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  border-top: 5px solid #ff9933; /* Saffron */
+  border-bottom: 5px solid #138808; /* Green */
+}
+
+.signin-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ff9933; /* Saffron */
+}
+
+.signin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.signin-form input {
+  width: 90%;
+  padding: 10px;
+  font-size: 14px;
+  border: 2px solid #1e1e1e;
+  border-radius: 5px;
+  background: white;
+  color: #1e1e1e;
+}
+
+.signin-button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  background: #138808; /* Green */
+  color: white;
+  border: none;
+  font-size: 16px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 0.3s ease-in-out;
+}
+
+.signin-button:hover {
+  background: #0e6b06; /* Darker Green */
+}
+
+.back-button {
+  width: 100%;
+  padding: 10px;
+  background: #ff9933; /* Saffron */
+  color: white;
+  border: none;
+  font-size: 14px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 0.3s ease-in-out;
+}
+
+.back-button:hover {
+  background: #d27d00; /* Darker Saffron */
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.signin-container {
+  animation: fadeIn 0.5s ease-in-out;
+}
