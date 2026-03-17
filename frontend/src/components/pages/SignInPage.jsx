@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { ADMIN_WALLET, USER_WALLET } from "../../config"; // Import wallet addresses
 import "./SignInPage.css";
 
-function SignInPage({ onSignIn }) {
+function SignInPage({ onSignIn, onSignUpClick }) {
   const [role, setRole] = useState(null);
   const [walletAddress, setWalletAddress] = useState("");
   const [username, setUsername] = useState("");
@@ -38,6 +38,9 @@ function SignInPage({ onSignIn }) {
           </button>
           <button className="signin-button" onClick={() => setRole("admin")}>
             Sign in as Admin
+          </button>
+          <button className="signup-button-secondary" onClick={onSignUpClick}>
+            Sign Up
           </button>
         </>
       ) : (

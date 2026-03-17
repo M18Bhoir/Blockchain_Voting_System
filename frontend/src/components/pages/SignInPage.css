@@ -70,6 +70,23 @@
   background: #d27d00; /* Darker Saffron */
 }
 
+.signup-button-secondary {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  background: #f44336; /* Red */
+  color: white;
+  border: none;
+  font-size: 14px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 0.3s ease-in-out;
+}
+
+.signup-button-secondary:hover {
+  background: #d32f2f; /* Darker Red */
+}
+
 /* Animation */
 @keyframes fadeIn {
   from {

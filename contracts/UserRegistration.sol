@@ -4,6 +4,8 @@ pragma solidity ^0.8.18;
 contract UserRegistration {
     struct Voter {
         string name;
+        string email;
+        string password;
         address wallet;
         bool isApproved;
     }
@@ -23,11 +25,13 @@ contract UserRegistration {
         admin = msg.sender; // The deployer becomes the admin
     }
 
-    function registerVoter(string memory _name) public {
+    function registerVoter(string memory _name, string memory _email, string memory _password) public {
         require(bytes(_name).length > 0, "Name cannot be empty");
+        require(bytes(_email).length > 0, "Email cannot be empty");
+        require(bytes(_password).length > 0, "Password cannot be empty");
         require(voters[msg.sender].wallet == address(0), "Already registered");
 
-        voters[msg.sender] = Voter(_name, msg.sender, false);
+        voters[msg.sender] = Voter(_name, _email, _password, msg.sender, false);
         emit VoterRegistered(msg.sender, _name);
     }
 
@@ -44,9 +48,9 @@ contract UserRegistration {
         return voters[_voter].isApproved;
     }
 
-    function getVoter(address _voter) public view returns (string memory, address, bool) {
+    function getVoter(address _voter) public view returns (string memory, string memory, string memory, address, bool) {
         require(voters[_voter].wallet != address(0), "Voter not found");
         Voter memory voter = voters[_voter];
-        return (voter.name, voter.wallet, voter.isApproved);
+        return (voter.name, voter.email, voter.password, voter.wallet, voter.isApproved);
     }
 }

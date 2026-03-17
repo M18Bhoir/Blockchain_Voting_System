@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import LandingPage from "./components/pages/LandingPage";
 import SignInPage from "./components/pages/SignInPage";
+import SignUpPage from "./components/pages/SignUpPage";
 import UserDashboard from "./components/pages/UserDashboard";
 import AdminDashboard from "./components/pages/AdminDashboard";
 import { getContract } from "./contracts/getContract"; // Ensure this import is correct
@@ -11,6 +12,7 @@ function App() {
   const [walletAddress, setWalletAddress] = useState("");
   const [contract, setContract] = useState(null);
   const [signedIn, setSignedIn] = useState(false); 
+  const [showSignUp, setShowSignUp] = useState(false);
 
   useEffect(() => {
     const fetchContract = async () => {
@@ -50,7 +52,9 @@ function App() {
     }
   };
   
-  
+  const handleSignUpClick = () => {
+    setShowSignUp(true);
+  };
 
   const handleSignIn = async (role, wallet, username, email, password) => {
     setSignedIn(true); // ✅ Now the user is considered signed in
@@ -70,19 +74,24 @@ function App() {
     }
   };
   
-
   const handleLogout = () => {
     setUserRole("");
     setWalletConnected(false);
     setWalletAddress("");
     setContract(null);
+    setShowSignUp(false);
   };
+
   return (
     <>
       {!walletConnected ? (
         <LandingPage onConnect={handleWalletConnect} />
-      ) : !signedIn ? ( // ✅ Force the user to manually sign in before dashboard access
-        <SignInPage onSignIn={handleSignIn} />
+      ) : !signedIn ? (
+        showSignUp ? (
+          <SignUpPage onSignUp={handleSignIn} />
+        ) : (
+          <SignInPage onSignIn={handleSignIn} onSignUpClick={handleSignUpClick} />
+        )
       ) : userRole === "user" ? (
         <UserDashboard wallet={walletAddress} contract={contract} onLogout={handleLogout} />
       ) : (
@@ -90,10 +99,6 @@ function App() {
       )}
     </>
   );
-  
-  
-
-
 }
 
 export default App;

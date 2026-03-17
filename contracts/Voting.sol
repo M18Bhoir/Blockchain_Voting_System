@@ -11,6 +11,14 @@ contract Voting {
 
     IUserRegistration public userContract;
 
+    struct Poll {
+        string question;
+        string[] options;
+        mapping(uint => uint) votes;
+    }
+
+    Poll[] public polls;
+
     struct Candidate {
         uint256 id;
         string name;
@@ -75,6 +83,15 @@ contract Voting {
         admin = _newAdmin;
     }
 
+    function createPoll(string memory _question, string[] memory _options) public onlyAdmin {
+        require(bytes(_question).length > 0, "Question cannot be empty");
+        require(_options.length > 1, "At least two options are required");
+
+        Poll storage newPoll = polls.push();
+        newPoll.question = _question;
+        newPoll.options = _options;
+    }
+
     // CANDIDATE FUNCTIONS
     function registerCandidate(
         string memory _name,
@@ -122,20 +139,17 @@ contract Voting {
     }
 
     // VOTING FUNCTION
-    function vote(uint256 _candidateId) public onlyWhenVoting {
+    function vote(uint _pollId, uint _optionId) public onlyWhenVoting {
         require(userContract.isApprovedVoter(msg.sender), "Not approved to vote");
         require(!hasVoted[msg.sender], "Already voted");
-        require(_candidateId > 0 && _candidateId <= candidatesCount, "Invalid candidate");
+        require(_pollId < polls.length, "Invalid poll ID");
+        require(_optionId < polls[_pollId].options.length, "Invalid option ID");
 
-        Candidate storage candidate = candidates[_candidateId];
-        require(candidate.isApproved, "Not approved");
-        require(!candidate.isDeleted, "Candidate removed");
-
-        candidate.voteCount += 1;
+        polls[_pollId].votes[_optionId]++;
         hasVoted[msg.sender] = true;
         voters.push(msg.sender);
 
-        emit Voted(msg.sender, _candidateId);
+        emit Voted(msg.sender, _pollId);
     }
 
     // PUBLIC GETTERS
@@ -176,6 +190,24 @@ contract Voting {
 
     function getTotalCandidates() public view returns (uint256) {
         return candidatesCount;
+    }
+
+    function getPollCount() public view returns (uint) {
+        return polls.length;
+    }
+
+    function getPoll(uint _pollId) public view returns (string memory, string[] memory) {
+        require(_pollId < polls.length, "Invalid poll ID");
+        return (polls[_pollId].question, polls[_pollId].options);
+    }
+
+    function getPollResults(uint _pollId) public view returns (uint[] memory) {
+        require(_pollId < polls.length, "Invalid poll ID");
+        uint[] memory results = new uint[](polls[_pollId].options.length);
+        for (uint i = 0; i < polls[_pollId].options.length; i++) {
+            results[i] = polls[_pollId].votes[i];
+        }
+        return results;
     }
 
     // (Optional) Admin reset function if needed
