@@ -11,6 +11,7 @@ contract UserRegistration {
     }
 
     mapping(address => Voter) public voters;
+    address[] public voterAddresses;
     address public admin;
 
     event VoterRegistered(address indexed voter, string name);
@@ -32,6 +33,7 @@ contract UserRegistration {
         require(voters[msg.sender].wallet == address(0), "Already registered");
 
         voters[msg.sender] = Voter(_name, _email, _password, msg.sender, false);
+        voterAddresses.push(msg.sender);
         emit VoterRegistered(msg.sender, _name);
     }
 
@@ -52,5 +54,9 @@ contract UserRegistration {
         require(voters[_voter].wallet != address(0), "Voter not found");
         Voter memory voter = voters[_voter];
         return (voter.name, voter.email, voter.password, voter.wallet, voter.isApproved);
+    }
+
+    function getAllVoterAddresses() external view returns (address[] memory) {
+        return voterAddresses;
     }
 }

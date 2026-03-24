@@ -11,8 +11,17 @@ function App() {
   const [userRole, setUserRole] = useState("");
   const [walletAddress, setWalletAddress] = useState("");
   const [contract, setContract] = useState(null);
-  const [signedIn, setSignedIn] = useState(false); 
+  const [signedIn, setSignedIn] = useState(false);
   const [showSignUp, setShowSignUp] = useState(false);
+
+  const goBackToLanding = () => {
+    setWalletConnected(false);
+    setSignedIn(false);
+    setUserRole("");
+    setShowSignUp(false);
+    setWalletAddress("");
+    setContract(null);
+  };
 
   useEffect(() => {
     const fetchContract = async () => {
@@ -38,10 +47,12 @@ function App() {
   const handleWalletConnect = async () => {
     try {
       if (window.ethereum) {
-        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        const accounts = await window.ethereum.request({
+          method: "eth_requestAccounts",
+        });
         setWalletAddress(accounts[0]);
         setWalletConnected(true);
-  
+
         // ✅ User must now manually sign in before role is set
         setSignedIn(false);
       } else {
@@ -51,18 +62,18 @@ function App() {
       console.error("Wallet connection failed:", error);
     }
   };
-  
+
   const handleSignUpClick = () => {
     setShowSignUp(true);
   };
 
   const handleSignIn = async (role, wallet, username, email, password) => {
     setSignedIn(true); // ✅ Now the user is considered signed in
-  
+
     try {
       const loadedContract = await getContract();
       setContract(loadedContract);
-  
+
       const adminAddress = await loadedContract.admin();
       if (wallet.toLowerCase() === adminAddress.toLowerCase()) {
         setUserRole("admin");
@@ -73,29 +84,46 @@ function App() {
       console.error("Error fetching contract or admin address:", error);
     }
   };
-  
+
   const handleLogout = () => {
+    setSignedIn(false);
     setUserRole("");
-    setWalletConnected(false);
-    setWalletAddress("");
-    setContract(null);
-    setShowSignUp(false);
+    // We keep wallet connected but reset session state
   };
 
   return (
     <>
       {!walletConnected ? (
-        <LandingPage onConnect={handleWalletConnect} />
+        <LandingPage
+          onConnect={handleWalletConnect}
+          onGoBack={null} // No back button on landing
+          onSignInClick={handleWalletConnect}
+          onSignUpClick={handleWalletConnect}
+        />
       ) : !signedIn ? (
         showSignUp ? (
-          <SignUpPage onSignUp={handleSignIn} />
+          <SignUpPage onSignUp={handleSignIn} onGoBack={goBackToLanding} />
         ) : (
-          <SignInPage onSignIn={handleSignIn} onSignUpClick={handleSignUpClick} />
+          <SignInPage
+            onSignIn={handleSignIn}
+            onSignUpClick={handleSignUpClick}
+            onGoBack={goBackToLanding}
+          />
         )
       ) : userRole === "user" ? (
-        <UserDashboard wallet={walletAddress} contract={contract} onLogout={handleLogout} />
+        <UserDashboard
+          wallet={walletAddress}
+          contract={contract}
+          onLogout={handleLogout}
+          onGoBack={goBackToLanding}
+        />
       ) : (
-        <AdminDashboard wallet={walletAddress} contract={contract} onLogout={handleLogout} />
+        <AdminDashboard
+          wallet={walletAddress}
+          contract={contract}
+          onLogout={handleLogout}
+          onGoBack={goBackToLanding}
+        />
       )}
     </>
   );
